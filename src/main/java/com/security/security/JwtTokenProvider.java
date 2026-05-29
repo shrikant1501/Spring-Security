@@ -147,7 +147,9 @@ public class JwtTokenProvider {
      * @return Key object for signing/verifying tokens
      */
     private Key getSigningKey() {
-        byte[] keyBytes = Decoders.BASE64.decode(jwtSecret);
+        // For HS256, we need at least 256 bits (32 bytes)
+        // If secret is not Base64 encoded, use it directly as bytes
+        byte[] keyBytes = jwtSecret.getBytes();
         return Keys.hmacShaKeyFor(keyBytes);
     }
 
