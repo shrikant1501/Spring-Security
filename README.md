@@ -6,35 +6,72 @@ A step-by-step guide to learning Spring Boot Security from scratch.
 
 This project is designed to help you understand Spring Security concepts by implementing them incrementally. We start with a basic Spring Boot application and gradually add security features.
 
-## 🚀 Current Status: Phase 2 - Default Spring Security ✅
+## 🚀 Current Status: Phase 3 - Custom Security Configuration ✅
 
 ### What We Have Now:
 - ✅ Basic Spring Boot application structure
 - ✅ Simple REST API endpoints
-- ✅ **Spring Security dependency added**
-- ✅ **All endpoints are now secured with default configuration**
-- ✅ **Auto-generated password on startup**
+- ✅ **Custom Security Configuration**
+- ✅ **Three users with different roles (admin, user, guest)**
+- ✅ **Role-based access control (RBAC)**
+- ✅ **BCrypt password encoding**
+- ✅ **Method-level security with @PreAuthorize**
 
-### Available Endpoints (Now Secured):
+### 📖 Learning Resources:
 
+#### 🏗️ Architecture & Implementation
+👉 **[Phase 3 Deep Dive](PHASE3-DEEP-DIVE.md)** - Complete guide covering:
+- ✅ Correct implementation sequence
+- ✅ Spring Security architecture and request flow
+- ✅ Detailed explanation of each component
+- ✅ Common mistakes and how to avoid them
+- ✅ Best practices and patterns
+
+#### 🎤 Interview Preparation
+👉 **[Interview Guide - Request Flow](INTERVIEW-GUIDE-REQUEST-FLOW.md)** - Perfect for interviews:
+- ✅ Step-by-step request flow with code examples
+- ✅ 4 real-world scenarios explained in detail
+- ✅ 7 common interview questions with answers
+- ✅ Visual diagrams and flow charts
+- ✅ Key points to remember
+
+### Available Endpoints:
+
+#### Public (No Authentication)
 ```
-GET http://localhost:8080/api/welcome  (requires authentication)
-GET http://localhost:8080/api/info     (requires authentication)
-GET http://localhost:8080/api/health   (requires authentication)
+GET /api/welcome  ✅ Anyone can access
 ```
 
-### How to Access:
-1. Start the application
-2. Look for the generated password in console logs:
-   ```
-   Using generated security password: <your-password-here>
-   ```
-3. Navigate to any endpoint - you'll be redirected to `/login`
-4. Login with:
-   - **Username:** `user`
-   - **Password:** (from console)
+#### Authenticated (Login Required)
+```
+GET /api/info     🔒 Any authenticated user
+GET /api/health   🔒 Any authenticated user
+```
 
-📖 **See [PHASE2-DEFAULT-SECURITY.md](PHASE2-DEFAULT-SECURITY.md) for detailed explanation!**
+#### User Endpoints (USER or ADMIN role)
+```
+GET /api/user/profile    🔒 Any authenticated user
+GET /api/user/dashboard  🔒 USER or ADMIN role
+GET /api/user/settings   🔒 USER or ADMIN role
+GET /api/user/whoami     🔒 Any authenticated user
+```
+
+#### Admin Endpoints (ADMIN role only)
+```
+GET /api/admin/dashboard  🔐 ADMIN role only
+GET /api/admin/users      🔐 ADMIN role only
+GET /api/admin/settings   🔐 ADMIN role only
+```
+
+### Available Users:
+
+| Username | Password | Role | Access Level |
+|----------|----------|------|--------------|
+| `admin` | `admin123` | ADMIN | Full access |
+| `user` | `user123` | USER | User endpoints |
+| `guest` | `guest123` | GUEST | Limited access |
+
+📖 **See [PHASE3-CUSTOM-SECURITY.md](PHASE3-CUSTOM-SECURITY.md) for detailed explanation!**
 
 ## 🛠️ Prerequisites
 
@@ -59,23 +96,18 @@ GET http://localhost:8080/api/health   (requires authentication)
    mvn spring-boot:run
    ```
 
-4. **Find the generated password**
-   
-   Look in the console output for:
-   ```
-   Using generated security password: 8e557245-73e2-4286-969a-ff57fe326d75
-   ```
-
-5. **Test the endpoints**
+4. **Test the endpoints**
    
    Open your browser and navigate to:
    ```
-   http://localhost:8080/api/welcome
+   http://localhost:8080/api/welcome  (No login required)
+   http://localhost:8080/api/user/profile  (Login required)
    ```
    
-   You'll be redirected to the login page. Use:
-   - Username: `user`
-   - Password: (from step 4)
+   Login with any of these users:
+   - **Admin:** username: `admin`, password: `admin123`
+   - **User:** username: `user`, password: `user123`
+   - **Guest:** username: `guest`, password: `guest123`
 
 ## 📚 Learning Path
 
@@ -84,12 +116,21 @@ GET http://localhost:8080/api/health   (requires authentication)
 - Simple REST controllers
 - No security
 
-### Phase 2: Default Spring Security ✅ (Current)
+### Phase 2: Default Spring Security ✅
 - ✅ Added Spring Security dependency
 - ✅ All endpoints secured automatically
 - ✅ Default login page
 - ✅ Auto-generated password
 - 📖 [Read Phase 2 Documentation](PHASE2-DEFAULT-SECURITY.md)
+
+### Phase 3: Custom Security Configuration ✅ (Current)
+- ✅ Custom SecurityFilterChain
+- ✅ In-memory authentication with custom users
+- ✅ BCrypt password encoding
+- ✅ Role-based access control (RBAC)
+- ✅ Method-level security (@PreAuthorize)
+- ✅ Multiple user roles (ADMIN, USER, GUEST)
+- 📖 [Read Phase 3 Documentation](PHASE3-CUSTOM-SECURITY.md)
 
 ### Phase 3: Custom Security Configuration (Coming Soon)
 - Custom security configuration
