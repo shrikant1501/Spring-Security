@@ -1,12 +1,11 @@
 package com.security.security;
 
 import io.jsonwebtoken.*;
-import io.jsonwebtoken.io.Decoders;
 import io.jsonwebtoken.security.Keys;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 
-import java.security.Key;
+import javax.crypto.SecretKey;
 import java.util.Date;
 
 /**
@@ -68,10 +67,10 @@ public class JwtTokenProvider {
         Date expiryDate = new Date(now.getTime() + jwtExpirationMs);
 
         return Jwts.builder()
-                .setSubject(username)           // Who is this token for?
-                .setIssuedAt(now)               // When was it created?
-                .setExpiration(expiryDate)      // When does it expire?
-                .signWith(getSigningKey(), SignatureAlgorithm.HS256)  // Sign with secret key
+                .subject(username)              // Who is this token for?
+                .issuedAt(now)                  // When was it created?
+                .expiration(expiryDate)         // When does it expire?
+                .signWith(getSigningKey())      // Sign with secret key
                 .compact();                     // Build the token string
     }
 
@@ -93,11 +92,11 @@ public class JwtTokenProvider {
      * Output: "user"
      */
     public String getUsernameFromToken(String token) {
-        Claims claims = Jwts.parserBuilder()
-                .setSigningKey(getSigningKey())  // Use same key to verify
+        Claims claims = Jwts.parser()
+                .verifyWith(getSigningKey())     // Use same key to verify
                 .build()
-                .parseClaimsJws(token)           // Parse and verify token
-                .getBody();                      // Get the payload
+                .parseSignedClaims(token)        // Parse and verify token
+                .getPayload();                   // Get the payload
 
         return claims.getSubject();              // Extract username
     }
@@ -121,17 +120,13 @@ public class JwtTokenProvider {
      */
     public boolean validateToken(String token) {
         try {
-            Jwts.parserBuilder()
-                    .setSigningKey(getSigningKey())
+            Jwts.parser()
+                    .verifyWith(getSigningKey())
                     .build()
-                    .parseClaimsJws(token);      // This throws exception if invalid
+                    .parseSignedClaims(token);   // This throws exception if invalid
             return true;                         // If no exception, token is valid
-        } catch (MalformedJwtException e) {
-            System.err.println("Invalid JWT token: " + e.getMessage());
-        } catch (ExpiredJwtException e) {
-            System.err.println("JWT token is expired: " + e.getMessage());
-        } catch (UnsupportedJwtException e) {
-            System.err.println("JWT token is unsupported: " + e.getMessage());
+        } catch (JwtException e) {
+            System.err.println("JWT validation error: " + e.getMessage());
         } catch (IllegalArgumentException e) {
             System.err.println("JWT claims string is empty: " + e.getMessage());
         }
@@ -146,9 +141,9 @@ public class JwtTokenProvider {
      * 
      * @return Key object for signing/verifying tokens
      */
-    private Key getSigningKey() {
+    private SecretKey getSigningKey() {
         // For HS256, we need at least 256 bits (32 bytes)
-        // If secret is not Base64 encoded, use it directly as bytes
+        // Convert secret string to bytes and create HMAC key
         byte[] keyBytes = jwtSecret.getBytes();
         return Keys.hmacShaKeyFor(keyBytes);
     }

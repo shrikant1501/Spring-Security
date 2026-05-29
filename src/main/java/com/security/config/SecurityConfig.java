@@ -34,9 +34,6 @@ import org.springframework.security.web.authentication.UsernamePasswordAuthentic
 @EnableMethodSecurity  // Enable @PreAuthorize and other method security annotations
 public class SecurityConfig {
 
-    @Autowired
-    private JwtAuthenticationFilter jwtAuthenticationFilter;
-
     /**
      * Configure the Security Filter Chain
      * This defines how HTTP requests should be secured
@@ -60,7 +57,8 @@ public class SecurityConfig {
      * @throws Exception if configuration fails
      */
     @Bean
-    public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
+    public SecurityFilterChain securityFilterChain(HttpSecurity http,
+                                                   JwtAuthenticationFilter jwtAuthenticationFilter) throws Exception {
         http
             // Disable CSRF - not needed for stateless JWT authentication
             .csrf(csrf -> csrf.disable())
